@@ -1,0 +1,27 @@
+{
+  "name": "wrapped-design-kit",
+  "version": "1.0.0",
+  "description": "T3 Wrapped 风格的叙事型报告与年度总结设计材料库：主题配色、幕布转场、逐行遮罩动效、Story 引擎、等距城市画布、分享卡导出与完整设计知识库。零运行时依赖。",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs && node scripts/check.mjs",
+    "serve": "node scripts/serve.mjs"
+  },
+  "files": [
+    "dist/",
+    "src/",
+    "styles/",
+    "tokens/",
+    "docs/"
+  ],
+  "keywords": [
+    "wrapped",
+    "design-system",
+    "story-slides",
+    "annual-report",
+    "vanilla-js",
+    "zero-dependency"
+  ],
+  "license": "MIT"
+}

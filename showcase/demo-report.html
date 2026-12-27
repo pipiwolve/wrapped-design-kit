@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>30 天发布复盘 · Wrapped Design Kit 全屏示例报告</title>
+<link rel="stylesheet" href="../styles/wrapped-kit.css" />
+<style>
+  /* 全屏报告专用：html/body 固定高度，防止移动端橡皮筋滚动 */
+  html,body{height:100%;overflow:hidden;background:#07080B}
+  .kpi-card{display:flex;flex-direction:column;gap:10px}
+  .kpi-big{font-size:clamp(30px,3.6vw,54px);font-weight:850;letter-spacing:-.045em;color:var(--hg-accent);line-height:1;font-variant-numeric:tabular-nums}
+  .kpi-t{font-size:14px;font-weight:800;color:var(--hg-ink)}
+  .kpi-s{font-size:12px;line-height:1.5;color:var(--hg-dim)}
+  .stage-note{font-size:12px;color:var(--hg-dim);margin-top:10px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<script src="../dist/wrapped-kit.js"></script>
+<script>
+(function () {
+  const K = window.WrappedKit;
+  const { THEMES, ICONS, esc, cnt, up, fade, styleAt, shell, createIsoCity, buildShareSVG, downloadSharePNG, createStory } = K;
+
+  /* ── 1. 演示数据（全部为虚构通用数据，替换成你的数据即可）──────────── */
+  const DAYS = [
+    { label: 'Day 01', value: 14, note: '条需求' }, { label: 'Day 02', value: 19, note: '条需求' },
+    { label: 'Day 03', value: 28, note: '条需求' }, { label: 'Day 04', value: 22, note: '条需求' },
+    { label: 'Day 05', value: 46, note: '条需求' }, { label: 'Day 06', value: 0, rest: true, note: '团队休整' },
+    { label: 'Day 07', value: 38, note: '条需求' }, { label: 'Day 08', value: 61, note: '条需求 · 峰值' },
+    { label: 'Day 09', value: 54, note: '条需求' }, { label: 'Day 10', value: 33, note: '条需求' },
+    { label: 'Day 11', value: 41, note: '条需求' }, { label: 'Day 12', value: 29, note: '条需求' },
+    { label: 'Day 13', value: 24, note: '条需求' }, { label: 'Day 14', value: 17, note: '条需求' }
+  ];
+
+  const SCRIPTS = [
+    { key: 'team', title: '给协作团队的同步话术', text: '各位好，Q4 秋季发布的 30 天复盘已经整理好了：核心指标达成 98.4%，主要瓶颈在跨组接口确认周期（平均 2.4 天）。下周起我们试行「接口契约先行 + 每日 15 分钟站会同步」，详细行动清单见附件。' }
+  ];
+
+  let shareFmt = 'port';
+  const shareCfg = {
+    palette: 'lavender',
+    eyebrow: '2026 Q4 · LAUNCH RETROSPECTIVE',
+    title: '慢变量，快结果。',
+    subtitle: '专属称号：节奏建筑师 · 14 天冲刺复盘',
+    metrics: [
+      { v: '98.4%', l: '端到端通过率' },
+      { v: '1,284', l: '交付需求点' },
+      { v: '42min', l: '平均闭环时长' },
+      { v: '2.4d', l: '外部等待时长' }
+    ],
+    blocks: [
+      { k: '01 亮点', t: '核心链路稳定性翻倍', s: '自动化回归覆盖率达 96%' },
+      { k: '02 瓶颈', t: '外部确认耗时占 42%', s: '内部再快也快不过等待' },
+      { k: '03 行动', t: '契约先行，每日对齐', s: '把等待变成并行推进' }
+    ],
+    footerLeft: '下个周期见。',
+    footerRight: '示例报告 · Wrapped Design Kit'
+  };
+
+  /* ── 2. 定义 7 页分镜（每页：id / chap / label / dur / look / render）─ */
+  const SLIDES = [
+    {
+      id: 'cover', chap: '开场', label: '封面 · 30 天发布复盘', dur: 9500,
+      look: THEMES['ivory-cobalt'], hideTopProgress: true,
+      render(vp) {
+        const big = vp.portrait ? 'font-size:clamp(36px,11vw,62px)' : 'font-size:clamp(42px,6.2vw,92px)';
+        const mark = vp.portrait ? 'font-size:clamp(64px,24vw,120px)' : 'font-size:clamp(96px,18vw,260px)';
+        return `<div style="position:absolute;inset:0;overflow:hidden">
+          <div style="position:absolute;left:var(--hz-m);right:var(--hz-m);top:${vp.portrait ? 78 : 92}px">
+            ${fade('<div class="sl-kicker">RETROSPECTIVE · Q4 LAUNCH</div>', 60)}
+            <h1 class="sl-title" style="${big};line-height:1.04;letter-spacing:-.045em">${up('这 30 天，', 120)}${up('值得好好复盘。', 240)}</h1>
+            ${fade('<p class="sl-line">一份关于<b>亮点、瓶颈与时间花费</b>的叙事报告模板</p>', 420)}
+          </div>
+          <div class="hz-fade" ${styleAt(300, 'position:absolute;left:var(--hz-m);right:var(--hz-m);bottom:26%;overflow:hidden')}>
+            <div class="sl-title" style="${mark};color:#153CC6;line-height:.86">30D</div>
+          </div>
+          <div style="position:absolute;left:0;right:0;top:74%;bottom:0;border-top:3px solid #3B1A9E;background:#C6B1FA;overflow:hidden">
+            <div class="hz-fade" ${styleAt(360, 'padding:6px 0 0 var(--hz-m);-webkit-mask-image:linear-gradient(rgba(0,0,0,.34),transparent 66%);mask-image:linear-gradient(rgba(0,0,0,.34),transparent 66%)')}>
+              <div class="sl-title" style="${mark};color:#3B1A9E;transform:scaleY(-1);line-height:.86">30D</div>
+            </div>
+          </div>
+          <div class="hz-fade" ${styleAt(620, 'position:absolute;left:var(--hz-m);top:' + (vp.portrait ? '34%' : '41%') + ';z-index:6')}>
+            <div class="cta-row">
+              <button class="cta-btn" data-action="wk-start" data-idx="1">开始复盘 ${ICONS.chevR}</button>
+              <button class="cta-btn ghost" data-action="wk-open-brief">直接看完整简报</button>
+            </div>
+          </div>
+        </div>`;
+      }
+    },
+    {
+      id: 'numbers', chap: '全景', label: '全景 · 关键数字', dur: 10000,
+      look: THEMES['midnight-coral'],
+      render(vp) {
+        const cols = vp.portrait ? 2 : 4;
+        const items = [
+          { n: cnt(98.4, 1, '%', 120), l: '端到端通过率', s: '真实链路 61/62 用例通过' },
+          { n: cnt(1284, 0, '', 240, true), l: '累计交付需求点', s: '自动化测试覆盖 96% 场景' },
+          { n: cnt(42, 0, ' min', 340), l: '平均需求闭环时长', s: '其中内部处理仅占 18 分钟' },
+          { n: cnt(42, 0, '%', 420), l: '时间花在「等确认」', s: '跨团队接口与资源确认等待' }
+        ];
+        return shell(vp, {
+          kicker: '01 · 核心数字', title: '交付很快，<span class="acc">等待更久</span>。',
+          line: '内部处理效率提升了，但外部确认环节的耗时占比被第一次看见。',
+          body: `<div style="display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:${vp.portrait ? '10px' : '16px'}">
+            ${items.map(x => `<div class="cardbox kpi-card"><div class="kpi-big">${x.n}</div><div class="kpi-t">${x.l}</div><div class="kpi-s">${x.s}</div></div>`).join('')}
+          </div>
+          <div class="cardbox" style="margin-top:16px">
+            <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:10px"><span>时间花在哪了</span><span style="color:var(--hg-dim)">内部执行 58% · 外部等待 42%</span></div>
+            <div class="wk-stack"><span style="flex:0 0 58%;background:#F08A5D"></span><span style="flex:0 0 42%;background:#7DE3FF"></span></div>
+          </div>`
+        });
+      }
+    },
+    {
+      id: 'chap1', chap: '第一章', label: '章节 · 亮点与卡点', dur: 6500,
+      look: THEMES['cobalt-cyan'],
+      render(vp) {
+        return `<div style="position:absolute;left:var(--hz-m);right:var(--hz-m);top:50%;transform:translateY(-50%)">
+          ${fade('<div style="font-size:clamp(72px,15vw,180px);font-weight:850;letter-spacing:-.06em;line-height:.86;color:#7DE3FF">01</div>', 60)}
+          <h2 class="sl-title" style="font-size:${vp.hs * 1.25}px;margin-top:20px">${up('把亮点放大，', 140)}${up('把卡点摊开。', 260)}</h2>
+        </div>`;
+      }
+    },
+    {
+      id: 'cards', chap: '亮点与卡点', label: '拆解 · 可展开卡片', dur: 12000,
+      look: THEMES['ivory-royal'],
+      render(vp) {
+        const cards = [
+          ['HIGHLIGHT 01', '自动化回归覆盖 96%', '以前发版前通宵点测，现在 18 分钟跑完全量。', '关键做法：把每次线上问题都固化成一条回归用例，用例库半年翻了两倍。'],
+          ['HIGHLIGHT 02', '接口契约先行', '联调返工率从 31% 降到 6%。', '关键做法：接口字段先写成 JSON Schema 冻结，前后端按契约并行开发。'],
+          ['BOTTLENECK 01', '外部权限确认慢', '42% 的日历时间花在等外部回复。', '改进方向：提前一周提交权限申请清单，指定唯一对接人并约定 SLA。']
+        ];
+        return shell(vp, {
+          kicker: '点击任意卡片展开证据', title: '三件事，<span class="acc">看本质</span>。',
+          body: `<div class="b-grid">${cards.map((c, i) => `<div class="b-card ${i === 0 ? 'open' : ''}" data-action="wk-toggle-card">
+            <div style="display:flex;justify-content:space-between"><span class="b-idx">${c[0]}</span><span data-open-label data-open-text="展开 +" data-close-text="收起 −" style="font-size:12px;color:var(--hg-dim)">${i === 0 ? '收起 −' : '展开 +'}</span></div>
+            <h4>${c[1]}</h4><p>${c[2]}</p><div class="b-more">${c[3]}</div>
+          </div>`).join('')}</div>`
+        });
+      }
+    },
+    {
+      id: 'rhythm', chap: '时间账单', label: '节奏 · 城市画布', dur: 13000,
+      look: THEMES['indigo-lime'],
+      render(vp) {
+        return `<canvas id="reportCity" style="position:absolute;inset:0;width:100%;height:100%;display:block"></canvas>
+          <div style="position:absolute;left:var(--hz-m);right:var(--hz-m);top:${vp.tiny ? 62 : 90}px;pointer-events:none;z-index:4;max-width:${vp.portrait ? '100%' : '36%'}">
+            ${fade('<div class="sl-kicker" style="color:rgba(246,241,255,.7)">节奏之城 · 悬停楼宇查看</div>', 40)}
+            <h2 class="sl-title" style="font-size:${vp.portrait ? 'clamp(24px,6.6vw,34px)' : 'clamp(28px,3.2vw,46px)'}">${up('有些楼很亮，', 120)}${up('有些平地很珍贵。', 230)}</h2>
+          </div>`;
+      }
+    },
+    {
+      id: 'action', chap: '行动', label: '下一步 · 行动与分享', dur: 0,
+      look: THEMES['lavender-purple'],
+      render(vp) {
+        const svg = buildShareSVG(shareFmt, shareCfg);
+        const left = `<div style="display:flex;flex-direction:column;gap:10px">
+          ${[['明天 · 10 分钟', '把复盘结论发给相关方并确认外部 SLA'], ['本周内', '把接口契约检查接入 CI 门禁'], ['下个周期', '对比外部等待占比是否从 42% 降到 25%']].map(x => `<div class="cardbox" style="padding:12px 14px;background:rgba(255,255,255,.6);border-color:rgba(59,26,158,.15)"><div style="font-size:12px;font-weight:800;color:var(--hg-accent)">${x[0]}</div><div style="font-size:13.5px;font-weight:700;margin-top:4px">${x[1]}</div></div>`).join('')}
+          <div class="cta-row" style="margin-top:6px">
+            <button class="copy-btn" data-action="wk-copy" data-copy="${esc(SCRIPTS[0].text)}" data-copy-toast="团队同步话术已复制">复制同步话术</button>
+            <button class="cta-btn ghost" data-action="wk-open-brief" style="padding:9px 16px;font-size:13px">打开可勾选行动清单</button>
+          </div>
+        </div>`;
+        const right = `<div style="display:flex;flex-direction:column;gap:10px;align-items:center">
+          <div style="background:rgba(59,26,158,.08);border-radius:18px;padding:10px;width:100%;display:flex;justify-content:center">
+            <div style="width:100%;max-width:${shareFmt === 'land' ? '520px' : '270px'};border-radius:12px;overflow:hidden">${svg.replace(/width="\d+" height="\d+"/, 'style="width:100%;height:auto;display:block"')}</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+            <button class="copy-btn" data-action="set-fmt" data-fmt="land">横版 16:9</button>
+            <button class="copy-btn" data-action="set-fmt" data-fmt="port">竖版 3:4</button>
+            <button class="cta-btn" style="padding:8px 16px;font-size:13px" data-action="dl-png">下载分享卡 PNG</button>
+          </div>
+        </div>`;
+        return shell(vp, {
+          kicker: 'SEE YOU NEXT SPRINT', title: '下个周期，在<span class="acc">更少等待</span>里见。',
+          body: `<div style="display:grid;grid-template-columns:${vp.portrait ? '1fr' : '1fr 1.05fr'};gap:20px;align-items:start">${left}${right}</div>`,
+          scroll: true
+        });
+      }
+    }
+  ];
+
+  /* ── 3. 创建 Story 实例（全屏 + 简报模式 + 挂载钩子）───────────────── */
+  const story = createStory({
+    slides: SLIDES,
+    tagline: '30 天发布复盘',
+    briefTitle: '30 天发布复盘 · 完整简报',
+    briefNavHtml: '<a href="#b-tldr">速览</a><a href="#b-detail">数据表</a><a href="#b-plan">行动清单</a>',
+    storageNamespace: 'wdk-demo-report',
+    onSlideMount(slide, ctx) {
+      if (slide.id === 'rhythm') {
+        const canvas = ctx.stage.querySelector('#reportCity');
+        if (!canvas) return;
+        const inst = createIsoCity(canvas, DAYS, {
+          unitLabel: '条需求',
+          defaultIndex: 7,
+          caption: '每栋楼 = 当日需求量 · 绿色平地 = 团队休整日'
+        });
+        return () => inst.destroy();
+      }
+    },
+    onAction(action, target, ctx) {
+      if (action === 'set-fmt') {
+        shareFmt = target.getAttribute('data-fmt') === 'port' ? 'port' : 'land';
+        ctx.refresh();
+        return true;
+      }
+      if (action === 'dl-png') {
+        downloadSharePNG(shareFmt, shareCfg, 'retrospective-30d-' + shareFmt + '.png')
+          .then(sz => K.toast('分享卡 PNG 已下载（' + Math.round(sz / 1024) + ' KB）'))
+          .catch(e => K.toast('下载失败：' + e.message));
+        return true;
+      }
+      return false;
+    },
+    renderBrief(el) {
+      el.innerHTML = `
+        <div class="b-hero">
+          <div class="b-eyebrow">FULL BRIEF · 完整作战简报</div>
+          <h1>把故事页讲过的，<br>在这里摊开证据。</h1>
+          <p class="sub">故事页负责 3 秒抓住注意力，简报页负责查阅细节、复制话术、勾选行动与打印存档。</p>
+          <div class="b-kpis">
+            <div class="b-kpi"><div class="v">98.4%</div><div class="l">端到端通过率</div><div class="d">真实链路 61/62</div></div>
+            <div class="b-kpi"><div class="v">1,284</div><div class="l">交付需求点</div><div class="d">自动化覆盖 96%</div></div>
+            <div class="b-kpi"><div class="v">42min</div><div class="l">平均闭环时长</div><div class="d">内部处理仅 18min</div></div>
+            <div class="b-kpi"><div class="v">42%</div><div class="l">外部等待占比</div><div class="d">跨团队确认耗时</div></div>
+          </div>
+        </div>
+
+        <section class="b-sec" id="b-tldr">
+          <div class="b-sec-h"><h2>30 秒速览</h2><span class="tag">TL;DR</span></div>
+          <div class="b-tldr">
+            <div class="cardbox"><h3>1 · 亮点</h3><p>自动化回归覆盖 96%，契约先行让联调返工率从 31% 降到 6%。</p></div>
+            <div class="cardbox"><h3>2 · 瓶颈</h3><p>外部接口权限与资源确认平均耗时 2.4 天，吃掉总周期的 42%。</p></div>
+            <div class="cardbox"><h3>3 · 打法</h3><p>提前一周提交外部需求清单，把串行等待改成并行推进。</p></div>
+          </div>
+        </section>
+
+        <section class="b-sec" id="b-detail">
+          <div class="b-sec-h"><h2>关键数据对照</h2><span class="tag">DATA</span></div>
+          <div class="b-table-wrap">
+            <table class="b-table">
+              <thead><tr><th>指标</th><th>上周期</th><th>本周期</th><th>结论</th></tr></thead>
+              <tbody>
+                <tr><td>联调返工率</td><td>31%</td><td><b>6%</b></td><td><span class="badge green">显著改善</span> 契约先行生效</td></tr>
+                <tr><td>外部确认平均耗时</td><td>1.8 天</td><td><b>2.4 天</b></td><td><span class="badge red">变差</span> 成为主要瓶颈</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="b-sec" id="b-plan">
+          <div class="b-sec-h"><h2>下周行动清单（勾选自动记忆）</h2><span class="tag"><span data-check-count>0 / 0</span></span></div>
+          <div class="prog-wrap"><div class="prog-track"><div class="prog-fill" data-check-fill style="width:0%"></div></div><button class="btn-light" data-action="wk-reset-checks">重置</button></div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            ${[['p1', '确认外部 SLA', '和对方接口负责人约定响应时限'], ['p2', '契约检查入 CI', '字段不一致时自动拦截合并'], ['p3', '下周期复盘对比', '重点看外部等待占比是否下降']].map(x => `<div class="chk" data-action="wk-check" data-check-wrap="${x[0]}" style="--hg-bg:#F6F4EE;--hg-ink:#14161B;--hg-dim:rgba(20,22,27,.65);--hg-accent:#1B33D1;background:#fff;border-color:rgba(20,22,27,.12)"><input type="checkbox" tabindex="-1"/><div><div class="chk-t" style="color:#14161B">${x[1]}</div><div class="chk-d" style="color:rgba(20,22,27,.62)">${x[2]}</div></div></div>`).join('')}
+          </div>
+        </section>
+
+        <div class="footer-note">演示数据均为虚构 · 使用 Wrapped Design Kit 构建</div>
+      `;
+    }
+  });
+
+  window.__demoReport = story;
+})();
+</script>
+</body>
+</html>

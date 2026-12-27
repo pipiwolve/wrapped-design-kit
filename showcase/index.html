@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Wrapped Design Kit · 设计材料库与组件陈列馆</title>
+<link rel="stylesheet" href="../styles/wrapped-kit.css" />
+<style>
+  body{background:#F3F0E8;color:#0E1015;font-family:var(--sans);min-height:100%;padding-bottom:120px}
+  .top-nav{position:sticky;top:0;z-index:100;background:rgba(243,240,232,.86);backdrop-filter:blur(18px);border-bottom:1px solid rgba(14,16,21,.1)}
+  .top-nav-in{max-width:1240px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px;letter-spacing:-.01em}
+  .brand-mark{width:12px;height:12px;border-radius:3px;background:#153CC6;box-shadow:4px 4px 0 #DDFB4B}
+  .nav-links{display:flex;gap:2px;flex-wrap:wrap}
+  .nav-links a{color:#0E1015;text-decoration:none;font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:8px}
+  .nav-links a:hover{background:rgba(21,60,198,.09);color:#153CC6}
+  .shell{max-width:1240px;margin:0 auto;padding:0 24px}
+  .hero{padding:56px 0 28px;border-bottom:2px solid #0E1015}
+  .hero h1{font-size:clamp(38px,6vw,80px);line-height:.98;letter-spacing:-.05em;font-weight:850;margin:14px 0 18px}
+  .hero h1 span{color:#153CC6}
+  .hero .lead{font-size:17px;line-height:1.65;color:rgba(14,16,21,.72);max-width:52em;margin:0}
+  .sec{margin-top:56px}
+  .sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-bottom:2px solid #0E1015;padding-bottom:12px;margin-bottom:20px;flex-wrap:wrap}
+  .sec-h h2{margin:0;font-size:clamp(24px,3vw,34px);letter-spacing:-.035em;font-weight:850}
+  .sec-h .idx{font-size:12px;font-weight:800;color:#fff;background:#153CC6;padding:4px 11px;border-radius:99px}
+  .sec-desc{font-size:14px;line-height:1.7;color:rgba(14,16,21,.72);margin:-6px 0 18px;max-width:68em}
+  .panel{background:#fff;border:1px solid rgba(14,16,21,.1);border-radius:24px;padding:22px;box-shadow:0 12px 30px -24px rgba(14,16,21,.35)}
+  .theme-stage{--hg-bg:#0F1117;--hg-ink:#FFFFFF;--hg-dim:rgba(255,255,255,.68);--hg-accent:#F08A5D;--hg-on-accent:#1A0D08;--hg-chrome:#F5F6F8;--hz-m:24px;
+    background:var(--hg-bg);color:var(--hg-ink);border-radius:20px;padding:26px;position:relative}
+  .theme-stage .cardbox{padding:18px}
+  .theme-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+  .sw-dot{width:26px;height:26px;border-radius:50%;border:2px solid rgba(14,16,21,.16);cursor:pointer;padding:0;transition:transform .15s}
+  .sw-dot:hover,.sw-dot.active{transform:scale(1.2);border-color:#0E1015}
+  .palette-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+  .pal-card{background:#fff;border:1px solid rgba(14,16,21,.1);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+  .pal-preview{height:108px;padding:16px;position:relative;display:flex;flex-direction:column;justify-content:space-between}
+  .pal-bar{display:flex;gap:6px}
+  .pal-chip{height:24px;padding:0 9px;border-radius:6px;font-size:11px;font-weight:800;display:inline-flex;align-items:center}
+  .pal-body{padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+  .pal-title{font-size:14.5px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+  .pal-key{font-family:var(--mono);font-size:11px;color:rgba(14,16,21,.5);font-weight:500}
+  .pal-mood{font-size:12px;color:rgba(14,16,21,.66);line-height:1.5;min-height:18px}
+  .pal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .mini-btn{font-size:12px;font-weight:700;padding:5px 10px;border-radius:8px;border:1px solid rgba(14,16,21,.14);background:#F7F6F2;color:#0E1015;cursor:pointer}
+  .mini-btn:hover{border-color:#153CC6;color:#153CC6}
+  .code-toggle{margin-top:12px}
+  .code-wrap{display:none}
+  .code-wrap.open{display:block}
+  pre.codebox{position:relative;font-size:12px}
+  .code-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;background:#14161B;color:#E8ECF4;border-radius:12px 12px 0 0;padding:8px 14px;font-size:11.5px;font-weight:700}
+  .code-head + pre.codebox{margin:0;border-radius:0 0 12px 12px}
+  .player-box{height:540px;border-radius:24px;overflow:hidden;box-shadow:0 30px 60px -34px rgba(14,16,21,.5);border:1px solid rgba(14,16,21,.14)}
+  .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .city-wrap{position:relative;height:440px;border-radius:22px;background:#3D1BA8;overflow:hidden}
+  .muted{font-size:12.5px;color:rgba(14,16,21,.6);line-height:1.6}
+  .kpi-num{font-size:clamp(28px,3.4vw,48px);font-weight:850;letter-spacing:-.045em;color:var(--hg-accent);font-variant-numeric:tabular-nums;line-height:1.05}
+  .kpi-label{font-size:14px;font-weight:800;margin-top:8px}
+  .kpi-sub{font-size:12px;color:var(--hg-dim);line-height:1.5;margin-top:5px}
+  .dark-demo{background:#0F1117;color:#fff;--hg-bg:#0F1117;--hg-ink:#fff;--hg-dim:rgba(255,255,255,.68);--hg-accent:#F08A5D;--hg-chrome:#F5F6F8}
+  @media(max-width:900px){.grid-4,.grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-2{grid-template-columns:1fr}.nav-links{display:none}.player-box{height:560px}}
+  @media(max-width:560px){.grid-4,.grid-3{grid-template-columns:1fr}.player-box{height:600px}.shell{padding:0 16px}}
+</style>
+</head>
+<body>
+
+<header class="top-nav no-print">
+  <div class="top-nav-in">
+    <div class="brand"><span class="brand-mark"></span>Wrapped Design Kit · 组件陈列馆</div>
+    <nav class="nav-links">
+      <a href="#sec-palette">主题色板</a>
+      <a href="#sec-type">排版动效</a>
+      <a href="#sec-story">Story 引擎</a>
+      <a href="#sec-data">数据组件</a>
+      <a href="#sec-cards">卡片与对话</a>
+      <a href="#sec-svg">链路图</a>
+      <a href="#sec-city">城市画布</a>
+      <a href="#sec-copy">复制与清单</a>
+      <a href="#sec-share">分享卡导出</a>
+      <a href="#sec-brief">简报组件</a>
+    </nav>
+    <a href="./demo-report.html" target="_blank" style="text-decoration:none"><button class="btn-dark">打开全屏报告模板 ↗</button></a>
+  </div>
+</header>
+
+<main class="shell">
+  <section class="hero">
+    <div class="b-eyebrow">DESIGN MATERIALS LIBRARY · V1.0 · ZERO DEPENDENCY</div>
+    <h1>把一屏观点，<br>做成<span>一场叙事。</span></h1>
+    <p class="lead">从 T3 Code 官方 Wrapped 的视觉语言中提炼并独立重写的通用组件库：16 套章节配色、480ms 幕布对滑、逐行遮罩升起、胶囊进度条自动播放、等距城市画布与 2 倍分享卡导出。零 CDN、双击离线可开，既能全屏讲故事，也能作为卡片嵌进任何网页。</p>
+    <div class="cta-row" style="margin-top:24px;--hg-accent:#153CC6;--hg-on-accent:#fff">
+      <a href="./demo-report.html" target="_blank" style="text-decoration:none"><button class="cta-btn">全屏看示例报告 →</button></a>
+      <button class="cta-btn ghost" style="background:#fff;color:#153CC6;border:1px solid rgba(21,60,198,.25)" data-action="wk-copy" data-copy="https://github.com/pipiwolve/wrapped-design-kit" data-copy-toast="仓库地址已复制">复制仓库地址</button>
+    </div>
+  </section>
+
+  <!-- 01 主题色板 -->
+  <section class="sec" id="sec-palette">
+    <div class="sec-h"><h2>章节主题与配色令牌</h2><span class="idx">01 · THEMES</span></div>
+    <p class="sec-desc">每套主题包含 7 个角色：<code>bg</code>（背景）、<code>ink</code>（主字色）、<code>dim</code>（次级字色）、<code>accent</code>（强调色）、<code>onAccent</code>（强调色上的字色——<b>荧光浅色必须配深字</b>）、<code>chrome</code>（边框/胶囊 chrome）、<code>dark</code>（是否暗底）。点击色点给下方舞台换肤，或点卡片「应用」。</p>
+    <div class="theme-bar" id="globalThemeBar"></div>
+    <div class="theme-stage" id="themeDemoStage">
+      <div class="sl-kicker">LOOK SYSTEM · 实时换肤预览</div>
+      <h3 class="sl-title" style="font-size:clamp(24px,3.2vw,40px)">当前主题：<span id="curThemeName" class="key">午夜黑 × 珊瑚橙</span></h3>
+      <p style="color:var(--hg-dim);font-size:14px;margin:12px 0 18px">主文字与副文字分别取 <code>ink</code> 与 <code>dim</code>；下方卡片底色由 <code>color-mix(bg 88%, chrome)</code> 自动混合，无需手写 rgba。</p>
+      <div class="grid-3">
+        <div class="cardbox"><span class="tagpill accent">强调药丸</span><div class="kpi-num" style="margin-top:10px">45.2%</div><div class="kpi-sub">accent 数字 + dim 说明文字</div></div>
+        <div class="cardbox strong"><span class="tagpill outline">描边药丸</span><div style="font-size:22px;font-weight:800;margin-top:10px">color-mix</div><div class="kpi-sub">strong 卡片 + outline 标签</div></div>
+        <div class="cardbox" style="display:flex;flex-direction:column;justify-content:center;gap:8px;align-items:flex-start"><button class="cta-btn" style="padding:9px 16px;font-size:13px">CTA 主按钮</button><span class="muted" style="color:var(--hg-dim)">onAccent 自动保证按钮字色对比</span></div>
+      </div>
+    </div>
+    <div style="height:16px"></div>
+    <div class="palette-grid" id="paletteGrid"></div>
+  </section>
+
+  <!-- 02 排版与动效 -->
+  <section class="sec" id="sec-type">
+    <div class="sec-h"><h2>字体层级与逐行遮罩动效</h2><span class="idx">02 · TYPOGRAPHY & MOTION</span></div>
+    <p class="sec-desc">标题统一使用 <code>font-weight:800</code>、负字距 <code>-0.035em</code>、行高 <code>1.08</code>；逐行升起必须包裹 <code>.hz-mask &gt; .hz-up</code>（裁剪容器），延迟通过 <code>style="--d:120ms"</code> 传入。缓动统一 <code>cubic-bezier(.22,1,.36,1)</code>。</p>
+    <div class="theme-stage" id="typeStage" style="background:#F3F0E8;color:#0E1015;--hg-bg:#F3F0E8;--hg-ink:#0E1015;--hg-dim:rgba(14,16,21,.66);--hg-accent:#153CC6;--hg-chrome:#0E1015">
+      <div id="typeReplayBox"></div>
+      <div class="cta-row" style="margin-top:20px">
+        <button class="cta-btn" id="btnReplayType">重播入场动画 ↻</button>
+        <button class="copy-btn" data-action="wk-copy" data-copy-from="#codeType" style="--hg-bg:#fff;--hg-chrome:#0E1015">复制代码片段</button>
+      </div>
+    </div>
+    <div class="code-head"><span>up() / fade() / shell() 用法</span><button class="mini-btn" style="background:#232634;color:#fff;border-color:#333" data-action="wk-copy" data-copy-from="#codeType">复制</button></div>
+    <pre class="codebox" id="codeType">import { shell, up, fade, cnt } from 'wrapped-design-kit';
+
+// render(vp) 内返回字符串（vp 由引擎按舞台尺寸自动计算）
+render(vp) {
+  return shell(vp, {
+    kicker: '01 · 核心数字',
+    title: '真正重要的是 <span class="acc">复利</span>。',
+    line: '副标题用 dim 色，<b>重点词</b>自动用 ink 加粗。',
+    body: `&lt;div class="cardbox"&gt;${cnt(72.5, 1, ' 亿')}&lt;/div&gt;`
+  });
+}</pre>
+  </section>
+
+  <!-- 03 Story 引擎 -->
+  <section class="sec" id="sec-story">
+    <div class="sec-h"><h2>Story 引擎与幕布对滑转场</h2><span class="idx">03 · STORY ENGINE</span></div>
+    <p class="sec-desc">下方是一个运行在 <b>540px 高卡片容器内</b> 的完整 Story 实例（<code>inline: true</code>）：支持底部胶囊自动播放/暂停、顶部进度条跳页、目录抽屉、鼠标悬停后按 <code>←</code> <code>→</code> 翻页（鼠标移出不会劫持页面滚动）。幕布颜色取<b>切走前那一页的背景色</b>。</p>
+    <div class="player-box" id="miniPlayerBox"></div>
+    <div class="cta-row" style="margin-top:14px;--hg-accent:#153CC6;--hg-on-accent:#fff">
+      <button class="mini-btn" id="mpPrev">← 上一页</button>
+      <button class="mini-btn" id="mpToggle">暂停 / 播放</button>
+      <button class="mini-btn" id="mpNext">下一页 →</button>
+      <button class="mini-btn" id="mpBrief">打开这份迷你报告的简报</button>
+      <a href="./demo-report.html" target="_blank" style="margin-left:auto;font-size:13px;font-weight:700;color:#153CC6;text-decoration:none">对比全屏模式 demo-report.html ↗</a>
+    </div>
+  </section>
+
+  <!-- 04 数据组件 -->
+  <section class="sec" id="sec-data">
+    <div class="sec-h"><h2>数据可视化组件</h2><span class="idx">04 · DATA VIZ</span></div>
+    <p class="sec-desc">所有图表用纯 HTML/CSS 实现（无 Canvas/SVG 库依赖），自带入场生长动画（<code>.wr-day</code>、<code>.wk-bar-fill</code>）与数字滚动（<code>cnt()</code>，支持小数位、后缀、千分位）。点击下面的排行行可展开详情。</p>
+    <div class="theme-stage dark-demo" style="padding:28px">
+      <div class="grid-4">
+        <div class="cardbox"><div class="kpi-num" id="kpi1"></div><div class="kpi-label">累计请求量</div><div class="kpi-sub">支持千分位与小数位动画</div></div>
+        <div class="cardbox"><div class="kpi-num">98.4%</div><div class="kpi-label">成功率</div><div class="kpi-sub">大字号 + 负字距 + 等宽数字</div></div>
+        <div class="cardbox"><div class="kpi-num">42 min</div><div class="kpi-label">平均闭环时长</div><div class="kpi-sub">单位与数字同等排版权重</div></div>
+        <div class="cardbox"><div class="kpi-num">6 / 6</div><div class="kpi-label">端到端通过率</div><div class="kpi-sub">分数型指标对比展示</div></div>
+      </div>
+      <div style="margin-top:24px" class="grid-2">
+        <div class="cardbox">
+          <div style="font-weight:800;font-size:14px;margin-bottom:12px">渠道占比（.wk-stack 堆叠条）</div>
+          <div class="wk-stack" style="margin-bottom:14px">
+            <span style="flex:0 0 62%;background:#F08A5D"></span>
+            <span style="flex:0 0 24%;background:#7DE3FF"></span>
+            <span style="flex:0 0 14%;background:#C4B5FD"></span>
+          </div>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--hg-dim)">
+            <span><i style="display:inline-block;width:8px;height:8px;background:#F08A5D;border-radius:2px;margin-right:5px"></i>主渠道 62%</span>
+            <span><i style="display:inline-block;width:8px;height:8px;background:#7DE3FF;border-radius:2px;margin-right:5px"></i>移动端 24%</span>
+            <span><i style="display:inline-block;width:8px;height:8px;background:#C4B5FD;border-radius:2px;margin-right:5px"></i>其他 14%</span>
+          </div>
+        </div>
+        <div class="cardbox">
+          <div style="font-weight:800;font-size:14px;margin-bottom:12px">横条排行（.wk-bars）</div>
+          <div class="wk-bars">
+            <div class="wk-bar-row"><span>方案 A</span><div class="wk-bar-track"><div class="wk-bar-fill" style="width:84%"></div></div><b style="font-variant-numeric:tabular-nums">84%</b></div>
+            <div class="wk-bar-row"><span>方案 B</span><div class="wk-bar-track"><div class="wk-bar-fill" style="width:62%;--d:120ms;opacity:.8"></div></div><b style="font-variant-numeric:tabular-nums">62%</b></div>
+            <div class="wk-bar-row"><span>方案 C</span><div class="wk-bar-track"><div class="wk-bar-fill" style="width:38%;--d:240ms;opacity:.6"></div></div><b style="font-variant-numeric:tabular-nums">38%</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="cardbox" style="margin-top:16px">
+        <div style="font-weight:800;font-size:14px;margin-bottom:12px">24 小时分布柱图（.wr-day 弹性生长）</div>
+        <div style="display:flex;align-items:flex-end;gap:4px;height:100px" id="hourBars"></div>
+      </div>
+    </div>
+    <div style="height:14px"></div>
+    <div class="theme-stage" style="background:#BDF5D6;color:#06281D;--hg-bg:#BDF5D6;--hg-ink:#06281D;--hg-dim:rgba(6,40,29,.76);--hg-accent:#0A7A52;--hg-on-accent:#fff;--hg-chrome:#06281D">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="s-row open" data-action="wk-toggle-row">
+          <div class="s-row-top"><div class="s-rank">01</div><div class="s-name"><h4>可展开排行行（.s-row）—— 点击我折叠 / 展开</h4><div class="s-track"><div class="s-fill" style="width:78%"></div></div></div><div class="s-meta">耗时 38% · 点击展开</div></div>
+          <div class="s-detail"><div><b>怎么发生的</b>三行网格详情区（.s-detail），手机端自动变单列。</div><div><b>根因</b>展开通过切换 .open class 完成，不重渲染整页。</div><div><b>改进</b>点击态用 data-action="wk-toggle-row" 自动委托。</div></div>
+        </div>
+        <div class="s-row" data-action="wk-toggle-row">
+          <div class="s-row-top"><div class="s-rank">02</div><div class="s-name"><h4>第二项成本</h4><div class="s-track"><div class="s-fill" style="width:54%"></div></div></div><div class="s-meta">耗时 24%</div></div>
+          <div class="s-detail"><div><b>细节 A</b>内容区默认 display:none，.open 时显示 grid。</div><div><b>细节 B</b>悬停自动描边强调色。</div><div><b>细节 C</b>适合放 Top N 复盘。</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 卡片与对话 -->
+  <section class="sec" id="sec-cards">
+    <div class="sec-h"><h2>卡片矩阵、标签与真实对话气泡</h2><span class="idx">05 · CARDS & CHAT</span></div>
+    <p class="sec-desc">要点卡（.b-card）点击时只切换 DOM 上的 <code>.open</code> 类，不重新生成 HTML，因此不会打断用户阅读位置或重播其他卡片动画。对话气泡支持 <code>.me</code>（右侧强调色）与 <code>.agent</code>（左侧混合色）。</p>
+    <div class="theme-stage" style="background:#F3F0E8;color:#0E1015;--hg-bg:#F3F0E8;--hg-ink:#0E1015;--hg-dim:rgba(14,16,21,.66);--hg-accent:#1B33D1;--hg-on-accent:#fff;--hg-chrome:#0E1015">
+      <div class="grid-3" style="margin-bottom:18px">
+        <div class="b-card open" data-action="wk-toggle-card"><div style="display:flex;justify-content:space-between"><span class="b-idx">BLOCKER 01</span><span data-open-label data-open-text="展开 +" data-close-text="收起 −" style="font-size:12px;color:var(--hg-dim)">收起 −</span></div><h4>外部资源未到位</h4><p>一句话说清卡在哪，不看长文也能懂。</p><div class="b-more"><b>展开详情：</b>这里放具体证据、指标和影响范围。卡片网格列数随屏幕宽度自动从 3 列降为 2 列或 1 列。</div></div>
+        <div class="b-card" data-action="wk-toggle-card"><div style="display:flex;justify-content:space-between"><span class="b-idx">BLOCKER 02</span><span data-open-label data-open-text="展开 +" data-close-text="收起 −" style="font-size:12px;color:var(--hg-dim)">展开 +</span></div><h4>验证口径不一致</h4><p>合成测试全过，真实端到端却失败。</p><div class="b-more"><b>展开详情：</b>写清两个口径各自的样本量与边界条件。</div></div>
+        <div class="b-card" data-action="wk-toggle-card"><div style="display:flex;justify-content:space-between"><span class="b-idx">BLOCKER 03</span><span data-open-label data-open-text="展开 +" data-close-text="收起 −" style="font-size:12px;color:var(--hg-dim)">展开 +</span></div><h4>并行改动互相覆盖</h4><p>多人/多线程共用同一份配置。</p><div class="b-more"><b>展开详情：</b>建议附带时间线还原冲突点。</div></div>
+      </div>
+      <div class="grid-2" style="align-items:start">
+        <div class="cardbox">
+          <div style="font-weight:800;margin-bottom:10px;font-size:14px">状态标签 .tagpill / .badge</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <span class="tagpill accent">P0 立即处理</span><span class="tagpill">默认标签</span><span class="tagpill outline">描边标签</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+            <span class="badge red">阻塞</span><span class="badge orange">高风险</span><span class="badge blue">跟进中</span><span class="badge green">已通过</span><span class="badge purple">实验</span>
+          </div>
+        </div>
+        <div class="chat-col">
+          <div class="bubble agent"><sup>22:14 · Agent</sup>测试脚本已跑完，23 项全部通过，可以交付了。</div>
+          <div class="bubble me"><sup>22:16 · 我</sup>别只跑合成数据，用真实连接再测一次第二轮。</div>
+          <div class="bubble agent"><sup>22:31 · Agent</sup>真实链路第 2 轮没有回调……之前通过的是本地模拟。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 SVG 链路图 -->
+  <section class="sec" id="sec-svg">
+    <div class="sec-h"><h2>SVG 流程与断点示意图</h2><span class="idx">06 · SVG DIAGRAM</span></div>
+    <p class="sec-desc">链路断点图用纯内联 SVG 绘制（缩放无损、导出方便）：虚线流动用 <code>.flow-line</code>，断点呼吸点用 <code>.pulse-dot</code>。<b>关键规范：</b>竖屏不要把长英文硬挤在一行框里，拆成两行短文案（主标签 + 副标签），框宽按最长行字数计算。</p>
+    <div class="panel" style="background:#0F1117;border-color:#0F1117">
+      <svg viewBox="0 0 960 210" style="width:100%;height:auto;display:block" role="img" aria-label="链路断点示意图">
+        <defs>
+          <marker id="arrowOk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6EE7B7"/></marker>
+          <marker id="arrowBad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#F08A5D"/></marker>
+        </defs>
+        <g font-family="Inter,PingFang SC,Microsoft YaHei,sans-serif">
+          <rect x="20" y="60" width="180" height="76" rx="16" fill="#1B2030" stroke="rgba(255,255,255,.14)"/>
+          <text x="110" y="94" text-anchor="middle" fill="#fff" font-size="17" font-weight="800">① 用户指令</text>
+          <text x="110" y="118" text-anchor="middle" fill="rgba(255,255,255,.62)" font-size="13">「打开第二个」</text>
+
+          <line x1="204" y1="98" x2="252" y2="98" stroke="#6EE7B7" stroke-width="3" class="flow-line" marker-end="url(#arrowOk)"/>
+
+          <rect x="258" y="60" width="180" height="76" rx="16" fill="#1B2030" stroke="rgba(255,255,255,.14)"/>
+          <text x="348" y="94" text-anchor="middle" fill="#fff" font-size="17" font-weight="800">② 首轮识别</text>
+          <text x="348" y="118" text-anchor="middle" fill="#6EE7B7" font-size="13" font-weight="700">返回追问 TTS</text>
+
+          <line x1="442" y1="98" x2="492" y2="98" stroke="#F08A5D" stroke-width="3" stroke-dasharray="4 5"/>
+
+          <rect x="498" y="60" width="200" height="76" rx="16" fill="rgba(240,138,95,.12)" stroke="#F08A5D" stroke-width="1.5"/>
+          <text x="598" y="94" text-anchor="middle" fill="#F08A5D" font-size="17" font-weight="800">③ 上下文断点</text>
+          <text x="598" y="118" text-anchor="middle" fill="rgba(255,255,255,.8)" font-size="13">模型看不到追问内容</text>
+          <circle cx="490" cy="98" r="9" fill="#F08A5D" class="pulse-dot"/>
+
+          <line x1="702" y1="98" x2="750" y2="98" stroke="rgba(255,255,255,.22)" stroke-width="2" stroke-dasharray="4 6" marker-end="url(#arrowBad)"/>
+
+          <rect x="756" y="60" width="184" height="76" rx="16" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.12)"/>
+          <text x="848" y="94" text-anchor="middle" fill="rgba(255,255,255,.5)" font-size="17" font-weight="800">④ 最终回调</text>
+          <text x="848" y="118" text-anchor="middle" fill="#F08A5D" font-size="13" font-weight="700">未触发（0 次）</text>
+
+          <rect x="370" y="162" width="330" height="34" rx="17" fill="#F08A5D"/>
+          <text x="535" y="184" text-anchor="middle" fill="#1A0D08" font-size="14" font-weight="800">断链发生在 ② → ③ 之间，不在设备端</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 07 城市画布 -->
+  <section class="sec" id="sec-city">
+    <div class="sec-h"><h2>等距城市画布（Isometric City）</h2><span class="idx">07 · CITY CANVAS</span></div>
+    <p class="sec-desc"><code>createIsoCity(canvas, data, options)</code>：纯 Canvas 2D 绘制，DPR 高清适配、画家算法排序、多边形命中检测、楼层纹理、绿色平地代表休息日，<b>单个荧光悬浮标签平滑跟随鼠标指向的楼</b>（不在每栋楼上放标签，避免遮挡）。</p>
+    <div class="city-wrap"><canvas id="demoCity" style="width:100%;height:100%;display:block"></canvas></div>
+  </section>
+
+  <!-- 08 复制与清单 -->
+  <section class="sec" id="sec-copy">
+    <div class="sec-h"><h2>一键复制话术、Toast 与可勾选清单</h2><span class="idx">08 · ACTIONS & STORAGE</span></div>
+    <p class="sec-desc">复制按钮使用 <code>data-action="wk-copy"</code> + <code>data-copy</code>（或直接指向 DOM：<code>data-copy-from="#selector"</code>），内置 <code>navigator.clipboard</code> 与 <code>execCommand</code> 双路径兜底，并自动弹出 Toast 和「✓ 已复制」反馈。勾选清单通过 <code>createStore()</code> 自动持久化到 localStorage（受限时自动降级内存）。</p>
+    <div class="grid-2">
+      <div class="panel" style="--hg-bg:#FFD02E;--hg-chrome:#1A1300">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap">
+          <b style="font-size:15px">给外部伙伴的沟通话术（示例）</b>
+          <button class="copy-btn" data-action="wk-copy" data-copy-from="#scriptSample" data-copy-toast="沟通话术已复制，可直接粘贴发送">复制这段话术</button>
+        </div>
+        <pre class="codebox" id="scriptSample" style="white-space:pre-wrap;background:#FFFDF5;color:#1A1300;border:1px solid rgba(26,19,0,.1)">你好，关于新接口联调有两件事想确认一下：
+1. 能否先给我们的测试项目开通试用权限？
+2. 在设备直连模式下，新接口能否与现有查询模块同时开启？
+我们这边实测发现：参数放在 URL 里会被忽略（详见附带的对比记录），麻烦看下正确的配置入口，谢谢！</pre>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="mini-btn" data-action="wk-copy" data-copy="docs/02-tokens-and-color.md" data-copy-toast="文档路径已复制">复制文件路径</button>
+          <button class="mini-btn" data-action="wk-copy" data-copy="npm run build &amp;&amp; npm test">复制构建命令</button>
+        </div>
+      </div>
+
+      <div class="panel" id="demoChecklistPanel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <b style="font-size:15px">72 小时行动清单（刷新页面勾选仍在）</b>
+          <span style="font-size:12px;color:rgba(14,16,21,.55)">已完成 <b data-check-count>0 / 0</b></span>
+        </div>
+        <div class="prog-wrap"><div class="prog-track"><div class="prog-fill" data-check-fill style="width:0%"></div></div></div>
+        <div style="display:flex;flex-direction:column;gap:8px;--hg-bg:#F6F4EE;--hg-accent:#153CC6;--hg-ink:#0E1015;--hg-dim:rgba(14,16,21,.66)">
+          <div class="chk" data-action="wk-check" data-check-wrap="demo-1"><input type="checkbox" tabindex="-1" /><div><div class="chk-t">第 1 步 · 确认外部开通流程与对接人</div><div class="chk-d">预计 10 分钟，把沟通话术发出去即可。</div></div></div>
+          <div class="chk" data-action="wk-check" data-check-wrap="demo-2"><input type="checkbox" tabindex="-1" /><div><div class="chk-t">第 2 步 · 用真实链路重跑 6 组对照用例</div><div class="chk-d">区分「合成合约通过」与「端到端通过」。</div></div></div>
+          <div class="chk" data-action="wk-check" data-check-wrap="demo-3"><input type="checkbox" tabindex="-1" /><div><div class="chk-t">第 3 步 · 把结论回写到团队基线文档</div><div class="chk-d">覆盖写顶部基线表，追加写变更日志。</div></div></div>
+        </div>
+        <div style="margin-top:12px;text-align:right"><button class="mini-btn" data-action="wk-reset-checks">重置勾选</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09 分享卡导出 -->
+  <section class="sec" id="sec-share">
+    <div class="sec-h"><h2>分享卡实时预览与 2x PNG 导出</h2><span class="idx">09 · SHARE CARD</span></div>
+    <p class="sec-desc"><code>buildShareSVG()</code> 生成纯内联 SVG（带 <code>fitSvgFontSize</code> 文字宽度估算，超长标题与卡片文案自动缩字号防溢出）；<code>downloadSharePNG()</code> 通过 <code>Blob → Image → Canvas 2x → toBlob</code> 导出高清 PNG，无任何跨域污染问题。</p>
+    <div class="grid-2" style="align-items:start">
+      <div class="panel">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+          <button class="mini-btn" data-fmt="land" id="fmtLand">横版 16:9</button>
+          <button class="mini-btn" data-fmt="port" id="fmtPort">竖版 3:4</button>
+          <button class="mini-btn" data-pal="lavender">薰衣草</button>
+          <button class="mini-btn" data-pal="ivory">象牙白</button>
+          <button class="mini-btn" data-pal="mint">薄荷绿</button>
+          <button class="mini-btn" data-pal="sky">晴空蓝</button>
+          <button class="mini-btn" data-pal="dark">暗夜紫</button>
+        </div>
+        <div id="sharePreviewBox" style="border-radius:16px;overflow:hidden;box-shadow:0 20px 40px -20px rgba(14,16,21,.45);background:#eee"></div>
+        <div class="cta-row" style="margin-top:14px;--hg-accent:#153CC6;--hg-on-accent:#fff">
+          <button class="cta-btn" id="btnDownloadDemoPng">下载分享卡 PNG（2 倍高清） ↓</button>
+        </div>
+        <p class="muted" style="margin-top:10px">导出的 PNG 不含任何脚本，可直接用于社交媒体配图或 PPT 封面。</p>
+      </div>
+      <div class="panel">
+        <h3 style="margin:0 0 10px;font-size:16px">最小调用代码</h3>
+        <pre class="codebox" id="shareCodeSample">const { buildShareSVG, downloadSharePNG } = WrappedKit;
+
+const cfg = {
+  palette: 'lavender', // lavender / ivory / mint / sky / dark
+  eyebrow: 'SPRINT REVIEW · 2026 Q4',
+  title: '慢变量，快结果。',
+  subtitle: '专属称号：复盘架构师',
+  metrics: [
+    { v: '98.4%', l: '一次通过率' },
+    { v: '42min', l: '平均闭环时长' },
+    { v: '3.2×', l: '交付提速' },
+    { v: '0', l: '线上事故' }
+  ],
+  blocks: [
+    { k: '01 亮点', t: '自动化覆盖翻倍', s: '回归时间缩短一半' },
+    { k: '02 聚焦', t: '收敛入口与口径', s: '一个事实来源' },
+    { k: '03 下一步', t: '把经验写进规范', s: '让团队可复用' }
+  ],
+  footerLeft: '下周见。',
+  footerRight: 'Wrapped Design Kit'
+};
+
+// 预览：把 SVG 字符串直接插入 DOM
+document.querySelector('#box').innerHTML = buildShareSVG('port', cfg);
+
+// 导出 1800×2400（竖版）或 2400×1350（横版）PNG
+await downloadSharePNG('port', cfg, 'my-share.png');</pre>
+        <button class="mini-btn" data-action="wk-copy" data-copy-from="#shareCodeSample">复制这段代码</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 简报组件 -->
+  <section class="sec" id="sec-brief">
+    <div class="sec-h"><h2>完整简报排版组件</h2><span class="idx">10 · BRIEF EDITORIAL</span></div>
+    <p class="sec-desc">故事页负责「抓注意力」，简报页负责「查证据、读细节、打印存档」。使用 <code>.b-card-w</code>、<code>.b-table</code>、<code>.badge</code>、<code>pre.codebox</code> 组合，自带打印样式（打印时隐藏故事舞台、保留正文并避免卡片跨页截断）。</p>
+    <div class="b-grid-2">
+      <div class="b-card-w" style="margin-bottom:0">
+        <h3>核心结论卡 <span class="badge red">高优先级</span> <span class="badge blue">本周跟进</span></h3>
+        <p>简报正文统一 14px / 1.75 行高，适合长时间阅读；强调色链接与左边距胶囊标签保持和故事模式一致的视觉基因。</p>
+        <ul><li>支持列表、表格、代码块混排。</li><li>证据路径可配 <code>data-action="wk-copy"</code> 一键复制。</li></ul>
+        <button class="ev copy-path" style="text-align:left" data-action="wk-copy" data-copy="C:/Users/example/project/README.md" data-copy-toast="证据路径已复制">📄 点击复制证据路径：C:/Users/example/project/README.md</button>
+      </div>
+      <div class="b-card-w" style="margin-bottom:0">
+        <h3>参数对照表</h3>
+        <div class="b-table-wrap">
+          <table class="b-table">
+            <thead><tr><th>参数</th><th>类型</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td><code>dur</code></td><td>number</td><td>单页自动停留毫秒数（默认 9500）</td></tr>
+              <tr><td><code>look</code></td><td>object</td><td>本页主题配色（或写 THEMES.xxx）</td></tr>
+              <tr><td><code>hideTopProgress</code></td><td>boolean</td><td>封面页可隐藏顶部细进度条</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <p class="footer-note">Wrapped Design Kit · 设计灵感参考 T3 Code /wrapped（MIT License），本仓库为独立重写的 Vanilla JS / CSS 实现 · 所有示例数据均为虚构演示数据</p>
+  </section>
+</main>
+
+<script src="../dist/wrapped-kit.js"></script>
+<script>
+(function () {
+  const K = window.WrappedKit;
+  const { THEMES, contrastRatio, cnt, up, fade, shell, applyLook, createIsoCity, createStory, buildShareSVG, downloadSharePNG, createStore } = K;
+  const esc = K.esc;
+
+  /* ── 全局预览换肤（服务多个 .theme-stage 预览区，但不劫持 mini player）── */
+  const keys = Object.keys(THEMES);
+  const bar = document.getElementById('globalThemeBar');
+  bar.innerHTML = '<span style="font-size:12px;font-weight:700;color:rgba(14,16,21,.65);margin-right:6px">快速换肤：</span>' +
+    keys.map(k => `<button class="sw-dot" data-theme-key="${k}" title="${esc(THEMES[k].name)}" style="background:linear-gradient(135deg,${THEMES[k].bg} 50%,${THEMES[k].accent} 50%)"></button>`).join('') +
+    '<button class="mini-btn" id="applyAllStages" style="margin-left:8px">把当前选中主题同步到「卡片与对话」预览</button>';
+
+  let currentKey = 'midnight-coral';
+  function applyDemoTheme(key) {
+    const t = THEMES[key];
+    if (!t) return;
+    currentKey = key;
+    applyLook(document.getElementById('themeDemoStage'), t);
+    document.getElementById('curThemeName').textContent = t.name;
+    bar.querySelectorAll('.sw-dot').forEach(d => d.classList.toggle('active', d.getAttribute('data-theme-key') === key));
+  }
+  bar.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-theme-key]');
+    if (btn) applyDemoTheme(btn.getAttribute('data-theme-key'));
+    if (e.target.id === 'applyAllStages') {
+      applyLook(document.querySelector('#sec-cards .theme-stage'), THEMES[currentKey]);
+      K.toast('已把「' + THEMES[currentKey].name + '」应用到卡片与对话预览区');
+    }
+  });
+  applyDemoTheme('midnight-coral');
+
+  // 色板墙
+  const grid = document.getElementById('paletteGrid');
+  grid.innerHTML = keys.map(k => {
+    const t = THEMES[k];
+    const crInk = contrastRatio(t.bg, t.ink);
+    const crAccOnBg = contrastRatio(t.bg, t.accent);
+    const crBtn = contrastRatio(t.accent, t.onAccent);
+    const badge = (label, v) => `<span class="badge ${v >= 4.5 ? 'green' : v >= 3 ? 'orange' : 'gray'}" title="WCAG 对比度">${label} ${v}</span>`;
+    return `<div class="pal-card" id="pal-${k}">
+      <div class="pal-preview" style="background:${t.bg};color:${t.ink}">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;letter-spacing:.04em"><span>${t.bg}</span><span style="opacity:.65">${t.dark ? 'DARK' : 'LIGHT'}</span></div>
+        <div>
+          <div style="font-size:20px;font-weight:850;letter-spacing:-.03em">Aa 章节标题</div>
+          <div class="pal-bar" style="margin-top:8px"><span class="pal-chip" style="background:${t.accent};color:${t.onAccent}">强调按钮</span><span class="pal-chip" style="background:${t.ink};color:${t.bg};opacity:.85">${t.accent}</span></div>
+        </div>
+      </div>
+      <div class="pal-body">
+        <div class="pal-title"><span>${esc(t.name)}</span><span class="pal-key">${k}</span></div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">${badge('正文', crInk)}${badge('强调', crAccOnBg)}${badge('按钮', crBtn)}</div>
+        <div class="pal-mood">适用：${esc(t.mood)}</div>
+        <div class="pal-actions">
+          <button class="mini-btn" data-use-theme="${k}">在上方预览</button>
+          <button class="mini-btn" data-json-only="${k}">复制 JSON</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  grid.addEventListener('click', (e) => {
+    const useBtn = e.target.closest('[data-use-theme]');
+    if (useBtn) {
+      applyDemoTheme(useBtn.getAttribute('data-use-theme'));
+      document.getElementById('themeDemoStage').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    const jsonBtn = e.target.closest('[data-json-only]');
+    if (jsonBtn) {
+      const k = jsonBtn.getAttribute('data-json-only');
+      const t = THEMES[k];
+      const { name, mood, ...clean } = t;
+      K.copyText(JSON.stringify(clean, null, 2)).then(ok => K.toast(ok ? '已复制 ' + t.name + ' 的 look JSON 对象' : '复制失败'));
+    }
+  });
+
+  // 排版演示
+  function renderTypeDemo() {
+    document.getElementById('typeReplayBox').innerHTML =
+      fade('<div class="sl-kicker">CHAPTER 02 · MOTION CHOREOGRAPHY</div>', 40) +
+      '<h3 class="sl-title" style="font-size:clamp(28px,4.4vw,56px)">' + up('先说结论，', 100) + up('<span class="acc">再讲证据。</span>', 210) + '</h3>' +
+      fade('<p class="sl-line" style="max-width:36em">每一行文字从自己的遮罩容器里升起，节奏错开 110ms，读起来像演讲者的呼吸。</p>', 320);
+  }
+  renderTypeDemo();
+  document.getElementById('btnReplayType').addEventListener('click', renderTypeDemo);
+
+  // Story mini 播放器（inline 容器模式）
+  const miniSlides = [
+    {
+      id: 'm0', chap: '开场', label: '封面 · 容器内嵌模式', dur: 7000,
+      look: THEMES['ivory-cobalt'], hideTopProgress: true,
+      render(vp) {
+        return `<div style="position:absolute;inset:0;overflow:hidden">
+          <div style="position:absolute;left:var(--hz-m);right:var(--hz-m);top:${vp.tiny ? 54 : 66}px">
+            ${fade('<div class="sl-kicker">EMBEDDED STORY · INLINE MODE</div>', 40)}
+            <h3 class="sl-title" style="font-size:${vp.tiny ? '28px' : 'clamp(28px,4vw,48px)'}">${up('我不占满全屏，', 100)}${up('也能讲故事。', 200)}</h3>
+          </div>
+          <div style="position:absolute;left:0;right:0;bottom:0;height:30%;background:#C6B1FA;border-top:3px solid #3B1A9E">
+            <div style="padding-left:var(--hz-m);font-size:${vp.tiny ? '56px' : 'clamp(56px,10vw,120px)'};font-weight:850;letter-spacing:-.06em;line-height:1;color:#3B1A9E;transform:scaleY(-1);opacity:.55">WK·26</div>
+          </div>
+          <div style="position:absolute;left:var(--hz-m);bottom:${vp.tiny ? 62 : 76}px;z-index:5"><button class="cta-btn" style="padding:10px 18px;font-size:13px" data-action="wk-start" data-idx="1">开始演示 →</button></div>
+        </div>`;
+      }
+    },
+    {
+      id: 'm1', chap: '数字', label: '数字滚动 KPI', dur: 8000,
+      look: THEMES['midnight-coral'],
+      render(vp) {
+        return shell(vp, {
+          kicker: '01 · 量级', title: '用<b class="acc">数字</b>建立共识。',
+          body: `<div class="grid-3">${[['4.8×','效率提升'],['12,480','自动化用例'],['99.95%','可用性']].map(x => `<div class="cardbox"><div class="kpi-num" style="font-size:${vp.tiny ? '24px' : '36px'}">${x[0]}</div><div class="kpi-label">${x[1]}</div></div>`).join('')}</div>`
+        });
+      }
+    },
+    {
+      id: 'm2', chap: '章节', label: '章节分隔页', dur: 7000,
+      look: THEMES['cobalt-cyan'],
+      render(vp) {
+        return `<div style="position:absolute;left:var(--hz-m);right:var(--hz-m);top:50%;transform:translateY(-50%)">
+          ${fade('<div style="font-size:clamp(60px,12vw,130px);font-weight:850;letter-spacing:-.06em;line-height:.9;color:#7DE3FF">02</div>', 80)}
+          <h3 class="sl-title" style="font-size:${vp.tiny ? '26px' : 'clamp(26px,4.2vw,50px)'};margin-top:14px">${up('第二幕：把问题摊开。', 180)}</h3>
+        </div>`;
+      }
+    },
+    {
+      id: 'm3', chap: '卡片', label: '可展开卡片', dur: 9000,
+      look: THEMES['ivory-royal'],
+      render(vp) {
+        return shell(vp, {
+          kicker: '02 · 展开试试', title: '点卡片，看细节。',
+          body: `<div class="grid-2">
+            <div class="b-card open" data-action="wk-toggle-card"><div style="display:flex;justify-content:space-between"><span class="b-idx">A</span><span data-open-label data-open-text="展开 +" data-close-text="收起 −" style="font-size:11px;color:var(--hg-dim)">收起 −</span></div><h4>结论先行</h4><p>3 秒读懂重点。</p><div class="b-more">所有细节收纳在展开区，默认不占视觉焦点。</div></div>
+            <div class="b-card" data-action="wk-toggle-card"><div style="display:flex;justify-content:space-between"><span class="b-idx">B</span><span data-open-label data-open-text="展开 +" data-close-text="收起 −" style="font-size:11px;color:var(--hg-dim)">展开 +</span></div><h4>证据随后</h4><p>点击展开本卡。</p><div class="b-more">切换 class 不整页重绘，翻页与展开互不干扰。</div></div>
+          </div>`
+        });
+      }
+    },
+    {
+      id: 'm4', chap: '结尾', label: '结尾行动页', dur: 0,
+      look: THEMES['lavender-purple'],
+      render(vp) {
+        return shell(vp, {
+          kicker: 'FINALE', title: '一键复制，<span class="acc">明天就发。</span>',
+          body: `<div class="cardbox" style="display:flex;flex-direction:column;gap:12px;align-items:flex-start"><div style="font-size:14px;line-height:1.6"> Story 引擎内置了复制与 Toast，不用自己写事件监听。</div><button class="copy-btn" data-action="wk-copy" data-copy="你好，我们想确认新接口的开通时间与直连支持情况，谢谢！" data-copy-toast="内置委托已成功复制话术！">点我复制内置话术</button></div>`
+        });
+      }
+    }
+  ];
+
+  const mini = createStory({
+    slides: miniSlides,
+    inline: true,
+    container: document.getElementById('miniPlayerBox'),
+    defaultDur: 8000,
+    briefTitle: '迷你报告的完整简报',
+    briefNavHtml: '<a href="#mp-s1">概览</a>',
+    renderBrief(el) {
+      el.innerHTML = `<div class="b-hero" style="padding:32px 0 20px"><div class="b-eyebrow">MINI BRIEF</div><h1 style="font-size:clamp(28px,4vw,44px)">内嵌播放器也能带完整简报</h1><p class="sub">按 B 键或点右上角「完整简报」进入，Esc 返回。</p></div>
+        <div class="b-sec" id="mp-s1"><div class="b-card-w"><h3>同一份 slides 配置，两种阅读密度</h3><p>简报内容由 renderBrief(el, ctx) 自由渲染，里面的勾选框与故事页共享同一份 localStorage 状态。</p></div></div>`;
+    }
+  });
+  document.getElementById('mpPrev').onclick = () => mini.prev();
+  document.getElementById('mpToggle').onclick = () => mini.togglePause();
+  document.getElementById('mpNext').onclick = () => mini.next();
+  document.getElementById('mpBrief').onclick = () => mini.openBrief();
+
+  // KPI & 柱图
+  document.getElementById('kpi1').innerHTML = cnt(128450, 0, '', 100, true);
+  K.runCountUps(document.getElementById('sec-data'));
+  const hours = [2,1,1,0,0,1,2,4,8,14,18,22,25,19,16,21,28,32,24,18,12,8,5,3];
+  document.getElementById('hourBars').innerHTML = hours.map((v, i) =>
+    `<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%" title="${i} 时：${v}"><div class="wr-day" style="--d:${i * 24}ms;height:${Math.max(3, v * 2.7)}px;background:${i >= 18 || i < 4 ? '#F08A5D' : 'rgba(255,255,255,.32)'};border-radius:3px 3px 0 0"></div></div>`
+  ).join('');
+
+  // 城市画布
+  const months = [
+    { label: '1月', value: 18, note: '次发布' }, { label: '2月', value: 26, note: '次发布' }, { label: '3月', value: 34, note: '次发布' },
+    { label: '4月', value: 42, note: '次发布' }, { label: '5月', value: 31, note: '次发布' }, { label: '6月', value: 55, note: '次发布' },
+    { label: '7月', value: 64, note: '次发布 · 峰值' }, { label: '8月', value: 48, note: '次发布' }, { label: '9月', value: 0, note: '休假静默月', rest: true },
+    { label: '10月', value: 72, note: '次发布 · 峰值' }, { label: '11月', value: 58, note: '次发布' }, { label: '12月', value: 44, note: '次发布' }
+  ];
+  // 将最高值对应楼标记（city 会自动取最大值为 peak）
+  const city = createIsoCity(document.getElementById('demoCity'), months, {
+    unitLabel: '次发布',
+    caption: '每栋楼 = 当月发布次数 · 绿色平地 = 休假静默月 · 悬停查看',
+    defaultIndex: 9
+  });
+
+  // 分享卡预览与下载
+  let shareFmt = 'port';
+  let sharePal = 'lavender';
+  const shareCfg = {
+    palette: sharePal,
+    eyebrow: 'DESIGN KIT · STORY SHARE CARD',
+    title: '把复杂，讲简单。',
+    subtitle: ' Wrapped Design Kit · 叙事型设计材料库',
+    metrics: [
+      { v: '16 套', l: '章节主题配色' },
+      { v: '480ms', l: '幕布对滑转场' },
+      { v: '2×', l: '高清 PNG 导出' },
+      { v: '0', l: '外部依赖' }
+    ],
+    blocks: [
+      { k: '01 配色', t: '16 套主题一键换肤', s: '角色化 token 开箱即用' },
+      { k: '02 动效', t: '遮罩升起与幕布对滑', s: '统一的呼吸节奏' },
+      { k: '03 组件', t: '城市画布与分享卡', s: '纯原生 Canvas / SVG' }
+    ],
+    footerLeft: '让每一份复盘都值得被读完。',
+    footerRight: 'Wrapped Design Kit'
+  };
+  function renderSharePreview() {
+    shareCfg.palette = sharePal;
+    const svg = buildShareSVG(shareFmt, shareCfg);
+    const box = document.getElementById('sharePreviewBox');
+    box.innerHTML = svg.replace(/width="\d+" height="\d+"/, 'style="width:100%;height:auto;display:block"');
+    document.getElementById('fmtLand').style.background = shareFmt === 'land' ? '#153CC6' : '';
+    document.getElementById('fmtLand').style.color = shareFmt === 'land' ? '#fff' : '';
+    document.getElementById('fmtPort').style.background = shareFmt === 'port' ? '#153CC6' : '';
+    document.getElementById('fmtPort').style.color = shareFmt === 'port' ? '#fff' : '';
+  }
+  document.querySelectorAll('[data-fmt]').forEach(b => b.onclick = () => { shareFmt = b.getAttribute('data-fmt'); renderSharePreview(); });
+  document.querySelectorAll('[data-pal]').forEach(b => b.onclick = () => { sharePal = b.getAttribute('data-pal'); renderSharePreview(); });
+  document.getElementById('btnDownloadDemoPng').onclick = async () => {
+    try {
+      const size = await downloadSharePNG(shareFmt, Object.assign({}, shareCfg, { palette: sharePal }), 'wrapped-design-kit-share-' + shareFmt + '.png');
+      K.toast('分享卡 PNG 已下载（' + Math.round(size / 1024) + ' KB）');
+    } catch (e) { K.toast('导出失败：' + e.message); }
+  };
+  renderSharePreview();
+
+  // 为非 story 实例区域的 wk-check / wk-reset-checks / wk-copy 提供页面级轻量委托
+  const demoStore = createStore('wdk-showcase');
+  const checkIds = ['demo-1', 'demo-2', 'demo-3'];
+  function syncDemoChecks() {
+    const cur = demoStore.get('checked', {});
+    document.querySelectorAll('[data-check-wrap]').forEach(w => {
+      const onState = !!cur[w.getAttribute('data-check-wrap')];
+      w.classList.toggle('checked', onState);
+      const inp = w.querySelector('input[type=checkbox]');
+      if (inp) inp.checked = onState;
+    });
+    const done = checkIds.filter(id => cur[id]).length;
+    document.querySelectorAll('#demoChecklistPanel [data-check-count]').forEach(el => el.textContent = done + ' / ' + checkIds.length);
+    document.querySelectorAll('#demoChecklistPanel [data-check-fill]').forEach(el => el.style.width = (done * 100 / checkIds.length) + '%');
+  }
+  syncDemoChecks();
+
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-action]');
+    if (!t) return;
+    // 若元素位于某个 story 或简报容器内，story 自己已经处理过
+    if (t.closest('.hz-root, .brief')) return;
+    const a = t.getAttribute('data-action');
+    if (a === 'wk-copy') {
+      e.preventDefault();
+      let text = t.getAttribute('data-copy') || '';
+      const from = t.getAttribute('data-copy-from');
+      if (!text && from) { const src = document.querySelector(from); if (src) text = src.innerText || src.textContent || ''; }
+      K.copyText(text).then(ok => {
+        K.toast(ok ? (t.getAttribute('data-copy-toast') || '已复制到剪贴板') : '复制受限，请手动复制');
+        if (ok) K.flashCopiedBtn(t);
+      });
+    } else if (a === 'wk-check') {
+      if (e.target.tagName !== 'INPUT') e.preventDefault();
+      const id = t.getAttribute('data-check-wrap') || t.getAttribute('data-id');
+      const cur = Object.assign({}, demoStore.get('checked', {}));
+      cur[id] = !cur[id];
+      demoStore.set('checked', cur);
+      syncDemoChecks();
+    } else if (a === 'wk-reset-checks') {
+      demoStore.set('checked', {});
+      syncDemoChecks();
+      K.toast('勾选进度已重置');
+    }
+  });
+
+  // 调试/QA 接口
+  window.__kitShowcase = { K, mini, city };
+})();
+</script>
+</body>
+</html>
